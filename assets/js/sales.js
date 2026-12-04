@@ -23,11 +23,11 @@ function materialRow(m) {
       "div",
       { class: "row__actions" },
       el("p", { class: "row__sum" }, `${m.sales} ${plural(m.sales, ["покупка", "покупки", "покупок"])}`),
-      el("a", { class: "button button--secondary button--ikonka", href: `/pages/publish.html?id=${m.id}`, title: "Редактировать", "aria-label": "Редактировать" }, icon("pencil")),
+      el("a", { class: "button button--secondary button--icon", href: `/pages/publish.html?id=${m.id}`, title: "Редактировать", "aria-label": "Редактировать" }, icon("pencil")),
       el(
         "button",
         {
-          class: "button button--secondary button--ikonka",
+          class: "button button--secondary button--icon",
           type: "button",
           title: archived ? "Опубликовать снова" : "Снять с публикации",
           "aria-label": archived ? "Опубликовать снова" : "Снять с публикации",

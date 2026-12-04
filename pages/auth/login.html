@@ -13,7 +13,7 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="site-header__vnutri container">
+    <div class="site-header__inner container">
       <a class="brand" href="../../index.html" aria-label="УниМаркет — главная">
         <img src="../../assets/icons/logo.svg" width="40" height="40" alt="">
         <span>УниМаркет</span>
@@ -23,7 +23,7 @@
   <main class="auth container">
     <section class="auth__screen" aria-labelledby="title">
       <h1 id="title">С возвращением</h1>
-      <form class="auth__form form--bez-zvezd" method="post">
+      <form class="auth__form form--no-required-markers" method="post">
         <div class="field">
           <label for="login">Логин</label>
           <input id="login" name="login" autocomplete="username" maxlength="32" required>
@@ -38,7 +38,6 @@
         <p class="form__status" role="alert" hidden></p>
         <div class="auth__links">
           <a href="register.html">Зарегистрироваться</a>
-          <a href="recovery.html">Восстановить доступ</a>
         </div>
       </form>
     </section>

@@ -1,17 +1,7 @@
 /config/local.php
-
 /storage/
-
-/tests/
-
 *.log
 
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-
-.DS_Store
-Thumbs.db
-desktop.ini
+/.agents/
+/AGENTS.md
+/skills-lock.json

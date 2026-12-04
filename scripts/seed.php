@@ -1,23 +1,22 @@
 <?php
 declare(strict_types=1);
 
-// Тестовые данные для показа: 10 демо-пользователей (demo01 … demo10) и 50 их материалов
-// случайных типов, у каждого один файл .md. Обычные аккаунты не затрагиваются. Если демо-данные уже есть,
-// обычный запуск ничего не меняет: пересоздание стирает покупки живых аккаунтов у демо-материалов.
-// Запуск (панель и модуль MySQL-8.4 включены): php scripts/seed.php
-// Пересоздать данные: php scripts/seed.php fresh
-// То же и ещё покупки с оценками, чтобы показ выглядел живым: php scripts/seed.php demo
-// Только удалить демо-данные, ничего не создавая: php scripts/seed.php clear
 if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+$mode = $argv[1] ?? '';
+if ($argc !== 2 || !in_array($mode, ['create', 'clear'], true)) {
+    echo "php scripts/seed.php create — создать демо-данные.\n",
+        "php scripts/seed.php clear — удалить демо-данные.\n",
+        "При удалении демо-материалов исчезают и связанные с ними покупки.\n";
+    exit($argc === 1 ? 0 : 1);
+}
+
 require __DIR__ . '/../backend/bootstrap.php';
 
-// Пароль всех демо-аккаунтов. Только для разработки.
 const DEMO_PASSWORD = 'demo12345';
 
-// Имена первых восьми пользователей; у остальных имени нет, и они видны как «User…».
 const NAMES = [['Анна', 'Кузнецова'], ['Михаил', 'Соколов'], ['Дарья', 'Морозова'], ['Илья', 'Павлов'],
     ['Елена', 'Титова'], ['Максим', 'Орлов'], ['Алина', 'Беляева'], ['Денис', 'Романов']];
 
@@ -32,7 +31,6 @@ const TOPICS = [
     'Химия' => ['Органическая химия', 'Неорганическая химия', 'Физическая химия', 'Аналитическая химия', 'Биохимия', 'Химическая кинетика'],
 ];
 
-// Тип => [окончание названия, варианты описания].
 const KINDS = [
     'notes' => ['конспект лекций', [
         'Главное из лекций в коротких пунктах: определения, примеры и схемы.',
@@ -55,21 +53,19 @@ const PRICES = [0, 0, 0, 30, 40, 50, 60, 80, 90, 120, 150, 180];
 
 $db = db();
 $auth = new AuthHandler($db);
-$market = new Market($db);
 
-$mode = $argv[1] ?? '';
-$demoIds = $db->query("SELECT id FROM users WHERE login REGEXP '^demo[0-9]{2}$'")->fetchAll(PDO::FETCH_COLUMN);
-// Пересоздание удаляет материалы демо-пользователей вместе с покупками живых аккаунтов, поэтому только по явной команде.
-if ($demoIds && !in_array($mode, ['fresh', 'demo', 'clear'], true)) {
-    exit("Демо-данные уже есть, ничего не изменено. Пересоздать (покупки живых аккаунтов у демо-материалов пропадут): php scripts/seed.php fresh\n");
-}
-foreach ($demoIds as $id) {
-    $auth->delete((int) $id);
-}
+$demoIds = $db->query("SELECT id FROM users WHERE login REGEXP '^demo(0[1-9]|10)$'")->fetchAll(PDO::FETCH_COLUMN);
 if ($mode === 'clear') {
+    foreach ($demoIds as $id) {
+        $auth->delete((int) $id);
+    }
     exit("Демо-пользователи и их материалы удалены.\n");
 }
+if ($demoIds) {
+    exit("Демо-данные уже есть. Для пересоздания сначала выполни php scripts/seed.php clear.\n");
+}
 
+$market = new Market($db);
 $users = [];
 for ($i = 0; $i < 10; $i++) {
     [$first, $last] = NAMES[$i] ?? [null, null];
@@ -79,7 +75,6 @@ for ($i = 0; $i < 10; $i++) {
     ]);
 }
 
-// 48 тем (8 предметов по 6) и ещё 2 повтора с другим типом: по 5 материалов на пользователя.
 $topics = [];
 foreach (TOPICS as $subject => $list) {
     foreach ($list as $topic) {
@@ -95,7 +90,6 @@ foreach ($topics as $i => [$subject, $topic]) {
     $description = $descriptions[array_rand($descriptions)];
     $title = "$topic: $suffix";
 
-    // Файл .md создаётся во временной папке, сохранение переносит его в хранилище.
     $tmp = tempnam(sys_get_temp_dir(), 'seed');
     $text = "# $title\n\nПредмет: $subject.\n\n$description\n";
     file_put_contents($tmp, $text);
@@ -107,19 +101,16 @@ foreach ($topics as $i => [$subject, $topic]) {
     $db->prepare('UPDATE materials SET created_at = NOW() - INTERVAL ? MINUTE WHERE id = ?')->execute([random_int(60, 30 * 24 * 60), $id]);
 }
 
-// Режим demo: каждый пользователь покупает три чужих материала, две покупки из трёх получают оценку.
-if ($mode === 'demo') {
-    $deals = new Deals($db);
-    foreach ($users as $buyer) {
-        foreach (array_rand($created, 3) as $key) {
-            try {
-                $purchaseId = $deals->buy($buyer, $created[$key]);
-                if (random_int(0, 2) > 0) {
-                    $deals->rate($buyer, $purchaseId, random_int(3, 5));
-                }
-            } catch (ApiError) {
-                // Свой материал или не хватило баллов: эту покупку пропускаем.
+// По три попытки покупки на пользователя. Успешные покупки иногда получают оценку.
+$deals = new Deals($db);
+foreach ($users as $buyer) {
+    foreach (array_rand($created, 3) as $key) {
+        try {
+            $purchaseId = $deals->buy($buyer, $created[$key]);
+            if (random_int(0, 2) > 0) {
+                $deals->rate($buyer, $purchaseId, random_int(3, 5));
             }
+        } catch (ApiError) {
         }
     }
 }

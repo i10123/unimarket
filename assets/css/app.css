@@ -70,12 +70,12 @@
 }
 
 /* Форма не растягивается на всю ширину. */
-.panel--forma {
+.panel--form {
   max-width: 720px;
 }
 
 /* Узкая колонка для формы публикации. */
-.page--forma {
+.page--form {
   width: min(640px, calc(100% - 32px));
 }
 
@@ -241,7 +241,7 @@
   padding: 8px 14px;
 }
 
-.row__actions .button--ikonka {
+.row__actions .button--icon {
   width: 40px;
   padding: 0;
 }

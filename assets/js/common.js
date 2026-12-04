@@ -104,7 +104,7 @@ export async function startPage(menuItem) {
   }
 
   document.querySelector(".site-header").innerHTML = `
-    <div class="site-header__vnutri container">
+    <div class="site-header__inner container">
       <a class="brand" href="/pages/catalog.html" aria-label="УниМаркет — каталог">
         <img src="/assets/icons/logo.svg" width="40" height="40" alt="">
         <span>УниМаркет</span>

@@ -16,7 +16,7 @@ bindForm(form, async (data) => {
 
 // Список файлов с крестиками: выбранные новые и (при редактировании) уже загруженные.
 const filesInput = document.getElementById("files");
-const fileList = document.querySelector(".fayly");
+const fileList = document.querySelector(".file-list");
 const chosen = new DataTransfer(); // накопленные новые файлы: каждый выбор в окне добавляет, а не заменяет
 const fileKey = (file) => `${file.name}|${file.size}|${file.lastModified}`;
 
@@ -24,12 +24,12 @@ function addRow(file, onRemove) {
   const text = `${file.name} (${fileSize(file.size)})`;
   const item = el(
     "li",
-    { class: "fayly__item" },
+    { class: "file-list__item" },
     el("span", {}, text),
     el(
       "button",
       {
-        class: "fayly__ubrat",
+        class: "file-list__remove",
         type: "button",
         title: "Убрать",
         "aria-label": `Убрать «${text}»`,

@@ -12,8 +12,8 @@
   font-weight: 500;
 }
 
-/* Звёздочка у обязательных полей; на форме входа её нет (form--bez-zvezd). */
-form:not(.form--bez-zvezd) .field:has(:required) label::after {
+/* Звёздочка у обязательных полей; на форме входа её нет (form--no-required-markers). */
+form:not(.form--no-required-markers) .field:has(:required) label::after {
   content: " *";
   color: var(--error);
 }
@@ -46,7 +46,7 @@ form:not(.form--bez-zvezd) .field:has(:required) label::after {
 }
 
 /* Список выбранных файлов: название и крестик справа. */
-.fayly {
+.file-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -55,7 +55,7 @@ form:not(.form--bez-zvezd) .field:has(:required) label::after {
   list-style: none;
 }
 
-.fayly__item {
+.file-list__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -67,7 +67,7 @@ form:not(.form--bez-zvezd) .field:has(:required) label::after {
   overflow-wrap: anywhere;
 }
 
-.fayly__ubrat {
+.file-list__remove {
   flex-shrink: 0;
   width: 28px;
   height: 28px;
@@ -80,7 +80,7 @@ form:not(.form--bez-zvezd) .field:has(:required) label::after {
   cursor: pointer;
 }
 
-.fayly__ubrat:hover {
+.file-list__remove:hover {
   background: var(--background);
   color: var(--text);
 }

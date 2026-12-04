@@ -1,16 +1,14 @@
 <?php
 declare(strict_types=1);
 
-// Маршрутизатор: .htaccess направляет сюда все запросы, кроме файлов в assets.
-// Отдаём только известные страницы и API. Всё остальное (config, backend, storage…) — 404.
-
 const LOGIN_PAGE = '/pages/auth/login.html';
 const CATALOG_PAGE = '/pages/catalog.html';
-
-// Страницы только для гостя: после входа они ведут в каталог.
-const GUEST_PAGES = ['/index.html', LOGIN_PAGE, '/pages/auth/register.html', '/pages/auth/recovery.html'];
-
-// Страницы только после входа: гостя отправляем на вход.
+const GUEST_PAGES = [
+    '/index.html', 
+    LOGIN_PAGE, 
+    '/pages/auth/register.html', 
+    '/pages/auth/recovery.html'
+];
 const USER_PAGES = [
     CATALOG_PAGE,
     '/pages/material.html',
@@ -22,20 +20,20 @@ const USER_PAGES = [
     '/pages/sales.html',
     '/pages/settings.html',
 ];
-
-// Адрес /api/<имя> => backend/api/<имя>.php
 const API = ['auth', 'market', 'deals', 'account', 'download'];
 
+// работа с адресом (удаление параметров)
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 $path = $path === '/' ? '/index.html' : $path;
 
-// Заголовки безопасности для всех ответов.
+// правила безопасности для браузера
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; "
     . "img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
     . "base-uri 'none'; form-action 'self'");
 
+// решает, какой PHP-файл обработает запрос к API
 if (preg_match('#^/api/([a-z]+)$#D', $path, $match) && in_array($match[1], API, true)) {
     require __DIR__ . "/backend/api/$match[1].php";
     exit;
@@ -49,8 +47,10 @@ if (in_array($path, [...GUEST_PAGES, ...USER_PAGES], true)) {
 http_response_code(404);
 echo 'Страница не найдена.';
 
+// Проверяет доступ к известной HTML-странице и отдаёт её содержимое
 function servePage(string $path): void
 {
+    // GET запрашивает страницу целиком, HEAD — только её заголовки
     if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
         http_response_code(405);
         header('Allow: GET, HEAD');
@@ -70,6 +70,7 @@ function servePage(string $path): void
         redirect(LOGIN_PAGE);
     }
 
+    // отдаёт браузеру HTML-страницу
     header('Content-Type: text/html; charset=utf-8');
     if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') {
         readfile(__DIR__ . $path);

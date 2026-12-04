@@ -42,7 +42,7 @@
 }
 
 .welcome__content,
-.welcome__nagrada,
+.welcome__bonus,
 .publish-banner__content {
   display: flex;
   flex-direction: column;
@@ -59,7 +59,7 @@
   min-width: 230px;
 }
 
-.welcome__nagrada {
+.welcome__bonus {
   align-items: center;
   gap: 6px;
   align-self: center;
@@ -216,7 +216,7 @@
     min-width: 0;
   }
 
-  .welcome__nagrada {
+  .welcome__bonus {
     width: 100%;
     gap: 4px;
     padding: 16px;
@@ -237,7 +237,7 @@
   }
 
   /* В шапке вместо текста иконки входа и регистрации. */
-  .site-header__vnutri,
+  .site-header__inner,
   .site-header__actions {
     gap: 8px;
   }
